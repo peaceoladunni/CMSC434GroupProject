@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen Kompanion - Account</title>
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Fixed top area -->
+    <div class="top">
+      <h1>Kitchen Kompanion</h1>
+      <h2>Household</h2>
+    </div>
+
+    <!-- Scrolling content -->
+    <main class="content">
+        <section>
+        <h3>Members</h3>
+        <ul id="member-list" class="member-list"></ul>
+        <p id="member-empty" class="empty-message" hidden>No household members yet.</p>
+        <button type="button" id="add-member-btn" class="primary-btn">Add Member</button>
+        </section>
+    </main>
+
+    <dialog id="member-dialog" class="member-dialog">
+  <form id="member-form" novalidate>
+    <h2 id="member-dialog-title">Add Member</h2>
+
+    <label for="member-name">Name</label>
+    <input id="member-name" type="text" autocomplete="off" placeholder="e.g. Alex">
+
+    <label for="member-allergies">Allergies</label>
+    <input id="member-allergies" type="text" autocomplete="off"
+           placeholder="Separate with commas, e.g. Peanuts, Dairy">
+
+    <p id="member-error" class="field-error" hidden></p>
+
+    <div class="dialog-actions">
+      <button type="button" id="member-cancel" class="secondary-btn">Cancel</button>
+      <button type="submit" class="primary-btn">Save</button>
+    </div>
+
+    <button type="button" id="member-delete" class="danger-btn" hidden>Delete Member</button>
+  </form>
+</dialog>
+
+    <!-- Bottom navigation (must stay inside .app) -->
+    <footer class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <i data-lucide="house"></i>
+        <span>Kitchen</span>
+      </a>
+
+      <a href="shopping_list.html" class="nav-item">
+        <i data-lucide="shopping-cart"></i>
+        <span>Shopping List</span>
+      </a>
+
+      <a href="recipes.html" class="nav-item">
+        <i data-lucide="chef-hat"></i>
+        <span>Recipes</span>
+      </a>
+
+      <a href="account.html" class="nav-item active">
+        <i data-lucide="user-round"></i>
+        <span>Household</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+  const HOUSEHOLD_KEY = "kk-household"; // the Add Item page can read this too
+
+  const DEFAULT_HOUSEHOLD = [
+    { id: "alex",   name: "Alex",   allergies: ["Peanuts", "Shellfish"] },
+    { id: "jordan", name: "Jordan", allergies: ["Dairy"] },
+    { id: "sam",    name: "Sam",    allergies: [] }
+  ];
+
+  function loadHousehold() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(HOUSEHOLD_KEY));
+      if (Array.isArray(stored)) return stored; // an empty list is valid (everyone deleted)
+    } catch (e) {}
+    return DEFAULT_HOUSEHOLD.map(function (m) {
+      return { id: m.id, name: m.name, allergies: m.allergies.slice() };
+    });
+  }
+
+  function saveHousehold() {
+    try { localStorage.setItem(HOUSEHOLD_KEY, JSON.stringify(household)); } catch (e) {}
+  }
+
+  let household = loadHousehold();
+  let editingId = null; // null = adding a new member
+
+  const memberList = document.getElementById("member-list");
+  const memberEmpty = document.getElementById("member-empty");
+  const addBtn = document.getElementById("add-member-btn");
+  const dialog = document.getElementById("member-dialog");
+  const form = document.getElementById("member-form");
+  const dialogTitle = document.getElementById("member-dialog-title");
+  const nameInput = document.getElementById("member-name");
+  const allergiesInput = document.getElementById("member-allergies");
+  const errorMsg = document.getElementById("member-error");
+  const cancelBtn = document.getElementById("member-cancel");
+  const deleteBtn = document.getElementById("member-delete");
+
+  // ---- Render ----
+  function renderMembers() {
+    const frag = document.createDocumentFragment();
+
+    household.forEach(function (member) {
+      const li = document.createElement("li");
+      li.className = "member";
+
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      avatar.textContent = member.name.charAt(0).toUpperCase();
+      avatar.setAttribute("aria-hidden", "true");
+
+      const info = document.createElement("div");
+      info.className = "member-info";
+
+      const name = document.createElement("span");
+      name.className = "member-name";
+      name.textContent = member.name;
+
+      const label = document.createElement("span");
+      label.className = "member-label";
+      label.textContent = "Allergies";
+
+      const tags = document.createElement("div");
+      tags.className = "allergy-tags";
+
+      if (member.allergies.length === 0) {
+        const none = document.createElement("span");
+        none.className = "allergy-tag none";
+        none.textContent = "No known allergies";
+        tags.appendChild(none);
+      } else {
+        member.allergies.forEach(function (allergy) {
+          const tag = document.createElement("span");
+          tag.className = "allergy-tag";
+          tag.textContent = allergy;
+          tags.appendChild(tag);
+        });
+      }
+
+      info.appendChild(name);
+      info.appendChild(label);
+      info.appendChild(tags);
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "edit-btn";
+      edit.textContent = "Edit";
+      edit.setAttribute("aria-label", "Edit " + member.name);
+      edit.addEventListener("click", function () { openDialog(member); });
+
+      li.appendChild(avatar);
+      li.appendChild(info);
+      li.appendChild(edit);
+      frag.appendChild(li);
+    });
+
+    memberList.replaceChildren(frag);
+    memberEmpty.hidden = household.length > 0;
+  }
+
+  // ---- Popup ----
+  function openDialog(member) {
+    editingId = member ? member.id : null;
+    dialogTitle.textContent = member ? "Edit Member" : "Add Member";
+    nameInput.value = member ? member.name : "";
+    allergiesInput.value = member ? member.allergies.join(", ") : "";
+    deleteBtn.hidden = !member; // only editing can delete
+    errorMsg.hidden = true;
+    dialog.showModal();
+    nameInput.focus();
+  }
+
+  function closeDialog() {
+    dialog.close();
+  }
+
+  // "peanuts, Dairy,  ,peanuts" -> ["peanuts", "Dairy"]
+  function parseAllergies(text) {
+    const seen = {};
+    return text.split(",")
+      .map(function (a) { return a.trim(); })
+      .filter(function (a) {
+        const key = a.toLowerCase();
+        if (!a || seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
+  }
+
+  function showError(message) {
+    errorMsg.textContent = message;
+    errorMsg.hidden = false;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const name = nameInput.value.trim();
+    const allergies = parseAllergies(allergiesInput.value);
+
+    if (!name) return showError("Please enter a name.");
+    if (name.toLowerCase() === "everyone") {
+      return showError("\"Everyone\" is already an option when adding items.");
+    }
+    const duplicate = household.some(function (m) {
+      return m.id !== editingId && m.name.toLowerCase() === name.toLowerCase();
+    });
+    if (duplicate) return showError("Someone with that name is already in the household.");
+
+    if (editingId) {
+      const member = household.find(function (m) { return m.id === editingId; });
+      member.name = name;
+      member.allergies = allergies;
+    } else {
+      household.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name,
+        allergies: allergies
+      });
+    }
+
+    saveHousehold();
+    renderMembers();
+    closeDialog();
+  });
+
+  deleteBtn.addEventListener("click", function () {
+    const member = household.find(function (m) { return m.id === editingId; });
+    if (!member) return;
+    if (!confirm("Delete " + member.name + " from the household?")) return;
+
+    household = household.filter(function (m) { return m.id !== editingId; });
+    saveHousehold();
+    renderMembers();
+    closeDialog();
+  });
+
+  addBtn.addEventListener("click", function () { openDialog(null); });
+  cancelBtn.addEventListener("click", closeDialog);
+  dialog.addEventListener("click", function (e) {
+    if (e.target === dialog) closeDialog(); // click on the dimmed backdrop
+  });
+  nameInput.addEventListener("input", function () { errorMsg.hidden = true; });
+
+  renderMembers();
+</script>
+
+  <script src="./lucide.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

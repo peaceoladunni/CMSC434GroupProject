@@ -2,7 +2,13 @@
 const ITEMS_KEY = "kk-items";
 const UNITS = ["Count", "Gallon", "Quart", "Cup", "lb", "oz", "Dozen", "Bag", "Box", "Can", "Bottle", "Stick", "Clove"];
 
-const HOUSEHOLD = ["Everyone", "Alex", "Jordan", "Sam"];
+const HOUSEHOLD = ["Everyone"].concat((function () {
+    try {
+        const list = JSON.parse(localStorage.getItem("kk-household"));
+        if (Array.isArray(list)) return list.map(m => m.name);
+    } catch (e) {}
+    return ["Alex", "Jordan", "Sam"]; // before the Account page has ever been used
+})());
 
 const $ = sel => document.querySelector(sel);
 

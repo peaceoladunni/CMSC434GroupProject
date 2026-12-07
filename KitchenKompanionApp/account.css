@@ -1,0 +1,286 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #e5e1d5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #08291d;
+  font-family: Arial, sans-serif;
+}
+
+/* Device frame (same size and look as the other pages) */
+.app {
+  width: 640px;
+  height: 960px;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fffcf3;
+  border: 1px solid #e5e1d5;
+}
+
+/* Fixed top area */
+.top {
+  flex-shrink: 0;
+  padding: 20px 16px 10px;
+  background: #fffcf3;
+  border-bottom: 1px solid #e5e1d5;
+}
+
+/* Scrolling content; bottom padding clears the nav bar */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 16px 120px;
+}
+
+/* Headings */
+h1 {
+  font-size: 32px;
+  line-height: 0.95;
+  margin: 0 0 12px;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 26px;
+  margin: 0 0 10px;
+  font-weight: 800;
+}
+
+h3 {
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+
+section {
+  margin-bottom: 30px;
+}
+
+/* Household member list */
+.member-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e5e1d5;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #24794f;
+  color: #fffcf3;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.member-label {
+  display: block;
+  margin: 4px 0 6px;
+  color: #535c5b;
+  font-size: 14px;
+}
+
+.allergy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.allergy-tag {
+  padding: 4px 10px;
+  background: #fbe9ec;
+  color: #a32942;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.allergy-tag.none {
+  background: #f2f0e4;
+  color: #535c5b;
+}
+
+.empty-message {
+  margin: 12px 0;
+  font-size: 15px;
+  color: #636967;
+}
+
+/* Edit button on each row */
+.edit-btn {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 8px 16px;
+  background: transparent;
+  color: #24794f;
+  border: 1px solid #deded3;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  background: #f2f0e4;
+}
+
+/* Buttons */
+.primary-btn,
+.secondary-btn,
+.danger-btn {
+  padding: 14px 18px;
+  border-radius: 24px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: #24794f;
+  color: white;
+  border: 1px solid #24794f;
+}
+
+.primary-btn:hover {
+  background: #13432b;
+}
+
+.secondary-btn {
+  background: #fffcf3;
+  color: #697271;
+  border: 1px solid #e5e1d5;
+}
+
+.danger-btn {
+  width: 100%;
+  margin-top: 12px;
+  background: transparent;
+  color: #a32942;
+  border: 1px solid #a32942;
+}
+
+.danger-btn:hover {
+  background: #fbe9ec;
+}
+
+#add-member-btn {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* Add/Edit popup */
+.member-dialog {
+  width: 90%;
+  max-width: 420px;
+  padding: 20px;
+  background: #fffcf3;
+  color: #08291d;
+  border: 1px solid #e5e1d5;
+  border-radius: 16px;
+}
+
+.member-dialog::backdrop {
+  background: rgba(8, 41, 29, 0.4);
+}
+
+.member-dialog h2 {
+  margin: 0 0 16px;
+}
+
+.member-dialog label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.member-dialog input {
+  width: 100%;
+  padding: 14px 16px;
+  background: #f2f0e4;
+  color: #08291d;
+  border: none;
+  border-radius: 16px;
+  outline: none;
+  font: inherit;
+  font-size: 16px;
+}
+
+.field-error {
+  margin: 10px 0 0;
+  color: #a32942;
+  font-size: 14px;
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Bottom navigation bar */
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 13px 8px 22px;
+  background: #fffcf3;
+  border-top: 1px solid #e5e1d5;
+  z-index: 100;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #697271;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.bottom-nav a.active {
+  color: #21764f;
+  font-weight: 600;
+}
+
+[hidden] {
+  display: none !important;
+}

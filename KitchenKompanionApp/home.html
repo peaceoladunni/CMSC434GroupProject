@@ -8,253 +8,386 @@
 </head>
 <body>
   <div class="app">
-    <main class="content">
-      <h1>Kitchen<br>Kompanion</h1>
-
-      <h2>My Kitchen</h2>
-      <input
-        type="search"
-        id="search"
-        class="search-bar"
-        placeholder="Search ingredient..."
-        aria-label="Search ingredient"
-      >
-
-      <section>
-        <h3>Expiring Soon</h3>
-        <ul id="expiring-list" class="expiring-list"></ul>
-        <p id="expiring-empty" class="empty-message" hidden>Nothing expiring in the next 3 days.</p>
-      </section>
-
-      <section>
-        <h3>My Ingredients</h3>
-        <ul id="ingredient-list" class="ingredient-list"></ul>
-        <p id="ingredient-empty" class="empty-message" hidden>No ingredients found.</p>
-      </section>
-
-      <!-- Opens the Add Item form -->
-      <a href="add-item.html" class="add-item-btn">Add Item</a>
-    </main>
-
-    <footer class="bottom-nav">
-
-        <a href="home.html" class="nav-item active">
-            <i data-lucide="house"></i>
-            <span>Kitchen</span>
-        </a>
-
-        <a href="shopping_list.html" class="nav-item">
-            <i data-lucide="shopping-cart"></i>
-            <span>List</span>
-        </a>
-
-        <a href="recipes.html" class="nav-item">
-            <i data-lucide="chef-hat"></i>
-            <span>Recipes</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="user-round"></i>
-            <span>Account</span>
-        </a>
-
-    </footer>
+ 
+  <div class="top">
+    <h1>Kitchen Kompanion</h1>
+    <h2>My Kitchen</h2>
+    <input type="search" id="search" class="search-bar"
+           placeholder="Search ingredient..." aria-label="Search ingredient">
+    <div class="filters" id="filters">
+      <button type="button" class="chip active" data-filter="All" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-filter="Refrigerator" aria-pressed="false">Refrigerator</button>
+      <button type="button" class="chip" data-filter="Freezer" aria-pressed="false">Freezer</button>
+      <button type="button" class="chip" data-filter="Pantry" aria-pressed="false">Pantry</button>
+      <button type="button" class="chip" data-filter="Expiring Soon" aria-pressed="false">Expiring Soon</button>
+    </div>
   </div>
 
-  <script>
 
-    function daysFromToday(n) {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + n);
-      return d;
-    }
+  <main class="content">
+    <ul id="ingredient-list" class="ingredient-list"></ul>
+    <p id="ingredient-empty" class="empty-message" hidden>No ingredients found.</p>
+  </main>
 
 
-    const ingredients = [
-      { name: "Milk",          quantity: 0.5,  unit: "gallon", expires: daysFromToday(2) },
-      { name: "Eggs",          quantity: 12,     unit: null,     expires: daysFromToday(14) },
-      { name: "Tomatoes",      quantity: 5,      unit: null,     expires: daysFromToday(3) },
-      { name: "Spinach",       quantity: 1,      unit: "lb",    expires: daysFromToday(1) },
-      { name: "Cheddar Cheese",quantity: 8,      unit: "oz",     expires: daysFromToday(30) },
-      { name: "Chicken Breast",quantity: 1.5,    unit: "lb",     expires: daysFromToday(0) },
-      { name: "Carrots",       quantity: 6,      unit: null,     expires: daysFromToday(10) },
-      { name: "Orange Juice",  quantity: 1,      unit: "quart",  expires: daysFromToday(6) }
-    ];
+  <a href="add-item.html" class="fab" aria-label="Add item">+</a>
 
-    const ITEMS_KEY = "kk-items"; // must match the key in add-item.js
 
-function loadAddedItems() {
-  try {
-    return JSON.parse(localStorage.getItem(ITEMS_KEY)) || [];
-  } catch (e) {
-    return [];
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo">Undo</button>
+  </div>
+
+ 
+  <dialog id="details-dialog" class="details">
+    <h2 id="details-title"></h2>
+    <dl id="details-body"></dl>
+    <button type="button" id="details-close" class="details-close">Close</button>
+  </dialog>
+
+
+  <dialog id="details-dialog" class="details">
+    <h2 id="details-title"></h2>
+    <dl id="details-body"></dl>
+    <button type="button" id="details-close" class="details-close">Close</button>
+  </dialog>
+
+ 
+  <footer class="bottom-nav">
+    <a href="home.html" class="nav-item active">
+      <i data-lucide="house"></i>
+      <span>Kitchen</span>
+    </a>
+
+    <a href="shopping_list.html" class="nav-item">
+      <i data-lucide="shopping-cart"></i>
+      <span>Shopping List</span>
+    </a>
+
+    <a href="recipes.html" class="nav-item">
+      <i data-lucide="chef-hat"></i>
+      <span>Recipes</span>
+    </a>
+
+    <a href="account.html" class="nav-item">
+      <i data-lucide="user-round"></i>
+      <span>Household</span>
+    </a>
+  </footer>
+</div>  </div>
+
+<script>
+  function daysFromToday(n) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + n);
+    return d;
   }
-}
 
-// Convert an item saved by the Add Item form into the shape this page uses
-function toIngredient(saved) {
-  return {
-    id: saved.id,
-    name: saved.name,
-    location: saved.location,
-    quantity: saved.qty,
-    unit: saved.unit === "Count" ? null : saved.unit.toLowerCase(), // "Count" = plain number, no unit shown
-    expires: saved.exp ? new Date(saved.exp + "T00:00:00") : null,  // exp is optional
-    owner: saved.owner,
-    notes: saved.notes
-  };
-}
+  const ITEMS_KEY = "kk-items"; // must match add-item.js
+  const EXPIRING_WINDOW_DAYS = 3;
 
-// The built-in sample items are all refrigerator items
-ingredients.forEach(function (item) { item.location = "Refrigerator"; });
+  // Sample data. unit: null = plain count (no unit shown).
+  const ingredients = [
+    { name: "Milk",            quantity: 0.5, unit: "gallon", location: "Refrigerator", expires: daysFromToday(2),   owner: "Everyone", notes: "" },
+    { name: "Eggs",            quantity: 12,  unit: null,     location: "Refrigerator", expires: daysFromToday(14),  owner: "Everyone", notes: "Pasture-raised" },
+    { name: "Tomatoes",        quantity: 5,   unit: null,     location: "Refrigerator", expires: daysFromToday(3),   owner: "Alex",     notes: "" },
+    { name: "Spinach",         quantity: 1,   unit: "bag",    location: "Refrigerator", expires: daysFromToday(1),   owner: "Jordan",   notes: "For smoothies" },
+    { name: "Chicken Breast",  quantity: 1.5, unit: "lb",     location: "Refrigerator", expires: daysFromToday(0),   owner: "Sam",      notes: "Cook tonight" },
+    { name: "Orange Juice",    quantity: 1,   unit: "quart",  location: "Refrigerator", expires: daysFromToday(-1),  owner: "Everyone", notes: "" },
+    { name: "Cheddar Cheese",  quantity: 8,   unit: "oz",     location: "Refrigerator", expires: daysFromToday(30),  owner: "Everyone", notes: "" },
+    { name: "Frozen Peas",     quantity: 2,   unit: "bag",    location: "Freezer",      expires: daysFromToday(120), owner: "Everyone", notes: "" },
+    { name: "Ice Cream",       quantity: 1,   unit: "pint",   location: "Freezer",      expires: daysFromToday(90),  owner: "Sam",      notes: "Vanilla" },
+    { name: "Rice",            quantity: 2,   unit: "lb",     location: "Pantry",       expires: daysFromToday(200), owner: "Everyone", notes: "" },
+    { name: "Pasta",           quantity: 3,   unit: "box",    location: "Pantry",       expires: daysFromToday(300), owner: "Alex",     notes: "" },
+    { name: "Canned Tomatoes", quantity: 4,   unit: "can",    location: "Pantry",       expires: daysFromToday(2),   owner: "Jordan",   notes: "" }
+  ];
 
-// Add anything saved from the Add Item page
-loadAddedItems().forEach(function (saved) {
-  ingredients.push(toIngredient(saved));
-});
+  // ---- Items saved by the Add Item page ----
+  function loadAddedItems() {
+    try { return JSON.parse(localStorage.getItem(ITEMS_KEY)) || []; }
+    catch (e) { return []; }
+  }
 
-    const EXPIRING_WINDOW_DAYS = 3;
+  function saveAddedItems(items) {
+    try { localStorage.setItem(ITEMS_KEY, JSON.stringify(items)); } catch (e) {}
+  }
 
-    const searchInput = document.getElementById("search");
-    const expiringList = document.getElementById("expiring-list");
-    const expiringEmpty = document.getElementById("expiring-empty");
-    const ingredientList = document.getElementById("ingredient-list");
-    const ingredientEmpty = document.getElementById("ingredient-empty");
+  function toIngredient(saved) {
+    return {
+      id: saved.id,
+      saved: saved, // keep the original so delete/undo can update storage
+      name: saved.name,
+      location: saved.location,
+      quantity: saved.qty,
+      unit: saved.unit === "Count" ? null : saved.unit.toLowerCase(),
+      expires: saved.exp ? new Date(saved.exp + "T00:00:00") : null,
+      owner: saved.owner,
+      notes: saved.notes
+    };
+  }
 
-    function formatQuantity(item) {
+  loadAddedItems().forEach(function (saved) { ingredients.push(toIngredient(saved)); });
+
+  // ---- Elements and state ----
+  const searchInput = document.getElementById("search");
+  const ingredientList = document.getElementById("ingredient-list");
+  const ingredientEmpty = document.getElementById("ingredient-empty");
+  const content = document.querySelector(".content");
+  const chips = document.querySelectorAll(".chip");
+  const toast = document.getElementById("toast");
+  const toastMsg = document.getElementById("toast-msg");
+  const toastUndo = document.getElementById("toast-undo");
+  const detailsDialog = document.getElementById("details-dialog");
+  const detailsTitle = document.getElementById("details-title");
+  const detailsBody = document.getElementById("details-body");
+  const detailsClose = document.getElementById("details-close");
+
+  let activeFilter = "All";
+  let lastDeleted = null;
+  let toastTimer = null;
+
+  // ---- Helpers ----
+  function formatQuantity(item) {
     const whole = Math.floor(item.quantity);
     const hasHalf = item.quantity % 1 === 0.5;
     let text;
     if (hasHalf) {
-        text = whole > 0 ? whole + " 1/2" : "1/2";
+      text = whole > 0 ? whole + " 1/2" : "1/2";
     } else {
-        text = String(item.quantity);
+      text = String(item.quantity);
     }
     return item.unit ? text + " " + item.unit : text;
-    }
-
-    function changeQuantity(item, delta) {
-    item.quantity = Math.max(0, item.quantity + delta); // never goes below 0
-    renderIngredients(searchInput.value);
-    }
-
-    function deleteIngredient(item) {
-  const index = ingredients.indexOf(item);
-  if (index !== -1) ingredients.splice(index, 1);
-
-  // Items added from the Add Item page have an id and are stored, so remove them there too
-  if (item.id) {
-    const remaining = loadAddedItems().filter(function (s) { return s.id !== item.id; });
-    try { localStorage.setItem(ITEMS_KEY, JSON.stringify(remaining)); } catch (e) {}
   }
 
-  renderExpiring(); // keep the Expiring Soon list in sync
-  renderIngredients(searchInput.value);
-}
+  function daysUntil(date) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((date - today) / (1000 * 60 * 60 * 24));
+  }
 
-    function daysUntil(date) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return Math.round((date - today) / (1000 * 60 * 60 * 24));
+  function formatDate(date) {
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  // Text and color for the tag shown on each row
+  function expiryInfo(item) {
+    if (!item.expires) return null;
+    const days = daysUntil(item.expires);
+    if (days < 0) return { text: "Expired", urgent: true };
+    if (days === 0) return { text: "Expires today", urgent: true };
+    if (days === 1) return { text: "Expires tomorrow", urgent: true };
+    if (days <= EXPIRING_WINDOW_DAYS) return { text: "Expires in " + days + " days", urgent: true };
+    return {
+      text: "Expires " + item.expires.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      urgent: false
+    };
+  }
+
+  function matchesFilter(item) {
+    if (activeFilter === "All") return true;
+    if (activeFilter === "Expiring Soon") {
+      return item.expires && daysUntil(item.expires) <= EXPIRING_WINDOW_DAYS;
+    }
+    return item.location === activeFilter;
+  }
+
+  function makeButton(className, label, ariaLabel, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = className;
+    b.textContent = label;
+    b.setAttribute("aria-label", ariaLabel);
+    b.addEventListener("click", function (e) {
+      e.stopPropagation(); // don't also open the details popup
+      onClick();
+    });
+    return b;
+  }
+
+  // ---- Render ----
+  function renderIngredients() {
+    const q = searchInput.value.trim().toLowerCase();
+
+    const matches = ingredients.filter(function (item) {
+      return item.name.toLowerCase().includes(q) && matchesFilter(item);
+    });
+
+    if (activeFilter === "Expiring Soon") {
+      matches.sort(function (a, b) { return a.expires - b.expires; }); // soonest first
     }
 
-    function expiryLabel(days) {
-      if (days <= 0) return "Expires today";
-      if (days === 1) return "Expires tomorrow";
-      return "Expires in " + days + " days";
-    }
-
-    function renderExpiring() {
-      expiringList.innerHTML = "";
-      const soon = ingredients
-        .map(function (item) { return { item: item, days: daysUntil(item.expires) }; })
-        .filter(function (entry) { return entry.item.expires && entry.days <= EXPIRING_WINDOW_DAYS; })
-        .sort(function (a, b) { return a.days - b.days; });
-
-      soon.forEach(function (entry) {
-        const li = document.createElement("li");
-        li.className = "expiring-item";
-
-        const name = document.createElement("span");
-        name.className = "name";
-        name.textContent = entry.item.name;
-
-        const when = document.createElement("span");
-        when.className = "when";
-        when.textContent = expiryLabel(entry.days);
-
-        li.appendChild(name);
-        li.appendChild(when);
-        expiringList.appendChild(li);
-      });
-
-      expiringEmpty.hidden = soon.length > 0;
-    }
-
-    function renderIngredients(query) {
-      ingredientList.innerHTML = "";
-      const q = (query || "").trim().toLowerCase();
-      const matches = ingredients.filter(function (item) {
-        return item.name.toLowerCase().includes(q);
-      });
+    const frag = document.createDocumentFragment();
 
     matches.forEach(function (item) {
-    const li = document.createElement("li");
-    li.className = "ingredient-item";
+      const li = document.createElement("li");
+      li.className = "ingredient-item";
+      li.tabIndex = 0;
+      li.addEventListener("click", function () { openDetails(item); });
+      li.addEventListener("keydown", function (e) {
+        if (e.target === li && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          openDetails(item);
+        }
+      });
 
-    const remove = document.createElement("button");
-remove.type = "button";
-remove.className = "remove-btn";
-remove.textContent = "✕";
-remove.setAttribute("aria-label", "Delete " + item.name);
-remove.addEventListener("click", function () { deleteIngredient(item); });
+      const remove = makeButton("remove-btn", "✕", "Delete " + item.name, function () {
+        deleteIngredient(item);
+      });
 
-    const name = document.createElement("span");
-    name.textContent = item.name;
+      const main = document.createElement("div");
+      main.className = "item-main";
+      const name = document.createElement("span");
+      name.className = "item-name";
+      name.textContent = item.name;
+      main.appendChild(name);
 
-    const qty = document.createElement("span");
-    qty.className = "qty";
-    qty.textContent = formatQuantity(item);
+      const info = expiryInfo(item);
+      if (info) {
+        const tag = document.createElement("span");
+        tag.className = "tag" + (info.urgent ? " urgent" : "");
+        tag.textContent = info.text;
+        main.appendChild(tag);
+      }
 
-    const arrows = document.createElement("div");
-    arrows.className = "arrows";
+      const qty = document.createElement("span");
+      qty.className = "qty";
+      qty.textContent = formatQuantity(item);
 
-    const up = document.createElement("button");
-    up.type = "button";
-    up.textContent = "▲";
-    up.setAttribute("aria-label", "Increase " + item.name);
-    up.addEventListener("click", function () { changeQuantity(item, 1); });
+      const controls = document.createElement("div");
+      controls.className = "qty-controls";
+      controls.appendChild(makeButton("step-btn", "−", "Decrease " + item.name, function () {
+        changeQuantity(item, -1);
+      }));
+      controls.appendChild(makeButton("step-btn", "+", "Increase " + item.name, function () {
+        changeQuantity(item, 1);
+      }));
 
-    const down = document.createElement("button");
-    down.type = "button";
-    down.textContent = "▼";
-    down.setAttribute("aria-label", "Decrease " + item.name);
-    down.addEventListener("click", function () { changeQuantity(item, -1); });
-
-    arrows.appendChild(up);
-    arrows.appendChild(down);
-    li.appendChild(remove);
-    li.appendChild(name);
-    li.appendChild(qty);
-    li.appendChild(arrows);
-    ingredientList.appendChild(li);
+      li.appendChild(remove);
+      li.appendChild(main);
+      li.appendChild(qty);
+      li.appendChild(controls);
+      frag.appendChild(li);
     });
 
-      ingredientEmpty.hidden = matches.length > 0;
+    ingredientList.replaceChildren(frag);
+
+    ingredientEmpty.textContent =
+      activeFilter === "Expiring Soon" && !searchInput.value.trim()
+        ? "Nothing expiring soon."
+        : "No ingredients found.";
+    ingredientEmpty.hidden = matches.length > 0;
+  }
+
+  // ---- Quantity ----
+  function saveAddedQuantity(item) {
+    if (!item.saved) return; // sample items aren't stored
+    saveAddedItems(loadAddedItems().map(function (s) {
+      return s.id === item.saved.id ? Object.assign({}, s, { qty: item.quantity }) : s;
+    }));
+  }
+
+  function changeQuantity(item, delta) {
+    item.quantity = Math.max(0, item.quantity + delta);
+    saveAddedQuantity(item);
+    renderIngredients();
+  }
+
+  // ---- Delete with Undo ----
+  function showToast(message) {
+    toastMsg.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.hidden = true;
+      lastDeleted = null;
+    }, 5000);
+  }
+
+  function deleteIngredient(item) {
+    const index = ingredients.indexOf(item);
+    if (index === -1) return;
+    ingredients.splice(index, 1);
+
+    if (item.saved) {
+      saveAddedItems(loadAddedItems().filter(function (s) { return s.id !== item.saved.id; }));
     }
 
-    searchInput.addEventListener("input", function () {
-      renderIngredients(searchInput.value);
+    lastDeleted = { item: item, index: index };
+    showToast(item.name + " deleted");
+    renderIngredients();
+  }
+
+  toastUndo.addEventListener("click", function () {
+    if (!lastDeleted) return;
+    const item = lastDeleted.item;
+    ingredients.splice(Math.min(lastDeleted.index, ingredients.length), 0, item);
+
+    if (item.saved) {
+      saveAddedItems(loadAddedItems().concat(Object.assign({}, item.saved, { qty: item.quantity })));
+    }
+
+    lastDeleted = null;
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    renderIngredients();
+  });
+
+  // ---- Item details popup ----
+  function openDetails(item) {
+    detailsTitle.textContent = item.name;
+
+    const info = expiryInfo(item);
+    const expiration = item.expires
+      ? formatDate(item.expires) + (info && info.urgent ? " (" + info.text + ")" : "")
+      : "None";
+
+    const rows = [
+      ["Quantity", formatQuantity(item)],
+      ["Location", item.location || "—"],
+      ["Expiration", expiration],
+      ["Owner", item.owner || "—"],
+      ["Notes", item.notes || "—"]
+    ];
+
+    const frag = document.createDocumentFragment();
+    rows.forEach(function (row) {
+      const dt = document.createElement("dt");
+      dt.textContent = row[0];
+      const dd = document.createElement("dd");
+      dd.textContent = row[1];
+      frag.appendChild(dt);
+      frag.appendChild(dd);
     });
+    detailsBody.replaceChildren(frag);
 
-    renderExpiring();
-    renderIngredients("");
+    detailsDialog.showModal();
+  }
 
-  document.querySelector(".add-item-btn").addEventListener("click", function () {
-  window.location.href = "add-item.html";
-});
-  </script>
+  detailsClose.addEventListener("click", function () { detailsDialog.close(); });
+  detailsDialog.addEventListener("click", function (e) {
+    if (e.target === detailsDialog) detailsDialog.close(); // click on the dimmed backdrop
+  });
+
+  // ---- Filters and search ----
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      activeFilter = chip.dataset.filter;
+      chips.forEach(function (c) {
+        const on = c === chip;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", String(on));
+      });
+      content.scrollTop = 0;
+      renderIngredients();
+    });
+  });
+
+  searchInput.addEventListener("input", function () { renderIngredients(); });
+
+  renderIngredients();
+</script>
+
     <script src="./lucide.js"></script>
 
     <script>
